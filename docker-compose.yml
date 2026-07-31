@@ -1,0 +1,35 @@
+services:
+  todolist:
+    image: ${DOCKER_REGISTRY-}todolist
+    build:
+      context: .
+      dockerfile: ToDoList/Dockerfile
+    ports:
+      - "4652:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    depends_on:
+      - sqlserver
+    networks:
+      - todolist-networks
+
+  sqlserver:
+      image: rapidfort/microsoft-sql-server-2019-ib:latest
+      ports:
+      - "1433:1433"
+      environment:
+        ACCEPT_EULA: "Y"
+        MSSQL_SA_PASSWORD: "SenhaForte123!"
+      volumes:
+        - sqlserver-volume:/var/opt/mssql
+      networks:
+        todolist-networks:
+          aliases:
+            - "sql" 
+
+volumes:
+  sqlserver-volume:
+  
+networks:
+  todolist-networks:
+    driver: bridge

@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="ToDoList.Application/ToDoList.Application.csproj" />
+  <Project Path="ToDoList.Domain/ToDoList.Domain.csproj" />
+  <Project Path="ToDoList.Infrastructure/ToDoList.Infrastructure.csproj" />
+  <Project Path="ToDoList/ToDoList.csproj" />
+</Solution>
