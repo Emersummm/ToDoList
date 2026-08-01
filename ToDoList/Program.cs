@@ -1,5 +1,10 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using ToDoList.Application.Interfaces;
+using ToDoList.Application.Services;
+using ToDoList.Domain.Exceptions;
 using ToDoList.Infrastructure.Context;
+using ToDoList.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Services.AddDbContext<SqlServerContext>(options =>
@@ -17,6 +23,9 @@ builder.Services.AddDbContext<SqlServerContext>(options =>
             maxRetryDelay: TimeSpan.FromSeconds(5),
             errorNumbersToAdd: null))
 );
+
+builder.Services.AddScoped<IToDoRepository, ToDoRepository>();
+builder.Services.AddScoped<IToDoService, ToDoService>();
 
 var app = builder.Build();
 
@@ -33,6 +42,38 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<SqlServerContext>();
     db.Database.Migrate();
 }
+
+app.UseExceptionHandler(appError =>
+{
+    appError.Run(async context =>
+    {
+        var exception = context.Features
+            .Get<IExceptionHandlerFeature>()?
+            .Error;
+
+        context.Response.ContentType = "application/json";
+
+        switch (exception)
+        {
+            case NotFoundException:
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                break;
+
+            case ArgumentException:
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                break;
+
+            default:
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                break;
+        }
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = exception?.Message
+        });
+    });
+});
 
 app.MapControllers();
 

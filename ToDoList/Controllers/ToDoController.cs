@@ -1,0 +1,39 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using ToDoList.Application.DTOs;
+using ToDoList.Application.Interfaces;
+
+namespace ToDoList.Controllers
+{
+    [ApiController]
+    [Route("[controller]")]
+    public class ToDoController : ControllerBase
+    {
+        private readonly IToDoService _toDoService;
+
+
+        public ToDoController(IToDoService toDoService)
+        {
+            _toDoService = toDoService;
+        }
+
+        [HttpGet("/hello")]
+        public IActionResult Index()
+        {
+            return Ok("Hello World");
+        }
+
+        [HttpPost("")]
+        public async Task<IActionResult> CreateToDo(CreateToDoRequest request)
+        {
+            var todo = await _toDoService.CreateToDo(request);
+
+            return CreatedAtAction(nameof(ListToDo), new { id = todo.Id }, todo);
+        }
+
+        [HttpGet("")]
+        public async Task<IActionResult> ListToDo()
+        {
+            return Ok(await _toDoService.GetAllToDoAsyncy());
+        }
+    }
+}
