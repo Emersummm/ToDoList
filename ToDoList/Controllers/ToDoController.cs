@@ -41,5 +41,13 @@ namespace ToDoList.Controllers
         {
             return Ok(await _toDoService.GetOneById(id));
         }
+
+        [HttpPut("{id:guid}")]
+        public async Task<ActionResult<ToDoDetails>> Update(Guid id, UpdateToDoRequest request)
+        {
+            var todo = await _toDoService.UpdateAsync(id, request);
+
+            return Ok(todo);
+        }
     }
 }

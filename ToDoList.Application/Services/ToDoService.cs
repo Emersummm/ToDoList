@@ -64,5 +64,34 @@ namespace ToDoList.Application.Services
                 UpdatedAt = result.UpdatedAt
             };
         }
+
+        public async Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request)
+        {
+            var todo = await _repository.GetByIdAsync(id) ?? throw new NotFoundException("Tarefa não encontrada.");
+
+            if (request.DueDate.Date < DateTime.Today)
+                throw new ArgumentException("A data deve ser igual ou posterior à data atual.");
+
+            todo.Title = request.Title;
+            todo.Description = request.Description;
+            todo.DueDate = request.DueDate;
+            todo.Status = request.Status;
+            todo.Priority = request.Priority;
+            todo.UpdatedAt = DateTime.Now;
+
+            await _repository.UpdateAsync(todo);
+
+            return new ToDoDetails
+            {
+                Id = todo.Id,
+                Title = todo.Title,
+                Description = todo.Description,
+                DueDate = todo.DueDate,
+                Status = todo.Status,
+                Priority = todo.Priority,
+                UpdatedAt= todo.UpdatedAt,
+                CreatedAt= todo.CreatedAt
+            };
+        }
     }
 }

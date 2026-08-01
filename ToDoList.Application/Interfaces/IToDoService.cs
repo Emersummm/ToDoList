@@ -7,5 +7,6 @@ namespace ToDoList.Application.Interfaces
         Task<ToDoResponse> CreateToDo(CreateToDoRequest request);
         Task<PagedResult<ToDoResponse>> GetAllToDoAsyncy(FilterToDoRequest request);
         Task<ToDoDetails> GetOneById(Guid id);
+        Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request);
     }
 }

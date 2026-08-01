@@ -60,5 +60,12 @@ namespace ToDoList.Infrastructure.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x =>  x.Id == id);
         }
+
+        public async Task UpdateAsync(ToDo toDo)
+        {
+            _context.ToDos.Update(toDo);
+
+            await _context.SaveChangesAsync();
+        }
     }
 }
