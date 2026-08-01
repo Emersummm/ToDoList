@@ -31,9 +31,9 @@ namespace ToDoList.Controllers
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> ListToDo()
+        public async Task<IActionResult> ListToDo([FromQuery] FilterToDoRequest request)
         {
-            return Ok(await _toDoService.GetAllToDoAsyncy());
+            return Ok(await _toDoService.GetAllToDoAsyncy(request));
         }
     }
 }

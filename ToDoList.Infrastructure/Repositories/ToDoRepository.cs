@@ -1,6 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Core;
+using Microsoft.EntityFrameworkCore;
+using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
 using ToDoList.Domain.Entities;
+using ToDoList.Domain.Enums;
 using ToDoList.Infrastructure.Context;
 
 namespace ToDoList.Infrastructure.Repositories
@@ -20,9 +23,29 @@ namespace ToDoList.Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public Task<List<ToDo>> GetAllAsync()
+        public async Task<PagedResult<ToDo>> GetAllAsync(int page, int pageSize, EStatusToDo? status, EPriorityToDo? priority)
         {
-            return _context.ToDos.ToListAsync();
+            var query = _context.ToDos.AsNoTracking();
+
+            if (status.HasValue)
+            {
+                query = query.Where(t => t.Status == status.Value);
+            }
+
+            if (priority.HasValue)
+            {
+                query = query.Where(t => t.Priority == priority.Value);
+            }
+
+            var count = await query.CountAsync();
+
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+
+            return new PagedResult<ToDo> { Total = count, Items = items };
         }
     }
 }

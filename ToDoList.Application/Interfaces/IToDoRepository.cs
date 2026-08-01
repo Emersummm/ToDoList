@@ -1,10 +1,12 @@
-﻿using ToDoList.Domain.Entities;
+﻿using ToDoList.Application.DTOs;
+using ToDoList.Domain.Entities;
+using ToDoList.Domain.Enums;
 
 namespace ToDoList.Application.Interfaces
 {
     public interface IToDoRepository
     {
         Task AddAsync(ToDo toDo);
-        Task<List<ToDo>> GetAllAsync();
+        Task<PagedResult<ToDo>> GetAllAsync(int page, int total, EStatusToDo? status, EPriorityToDo? priority);
     }
 }

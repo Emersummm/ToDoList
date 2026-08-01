@@ -5,6 +5,7 @@ namespace ToDoList.Application.Interfaces
     public interface IToDoService
     {
         Task<ToDoResponse> CreateToDo(CreateToDoRequest request);
-        Task<List<ToDoResponse>> GetAllToDoAsyncy();
+        Task<PagedResult<ToDoResponse>> GetAllToDoAsyncy(FilterToDoRequest request);
+
     }
 }

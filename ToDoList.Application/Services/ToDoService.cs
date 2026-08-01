@@ -22,18 +22,33 @@ namespace ToDoList.Application.Services
 
             await _repository.AddAsync(todo);
 
-            return new ToDoResponse(
-                todo.Id, todo.Title, todo.Description, todo.DueDate, todo.Status, todo.Priority
-            );
+            return new ToDoResponse {
+                Id = todo.Id,
+                Title = todo.Title,
+                Description = todo.Description,
+                DueDate = todo.DueDate,
+                Status = todo.Status,
+                Priority = todo.Priority
+            };
         }
 
-        public async Task<List<ToDoResponse>> GetAllToDoAsyncy()
+        public async Task<PagedResult<ToDoResponse>> GetAllToDoAsyncy(FilterToDoRequest request)
         {
-            var users = await _repository.GetAllAsync();
+            var result = await _repository.GetAllAsync(request.Page, request.PageSize, request.Status, request.Priority);
 
-            return users.Select(todo =>
-                new ToDoResponse(todo.Id, todo.Title, todo.Description, todo.DueDate, todo.Status, todo.Priority))
-                .ToList();
+            return new PagedResult<ToDoResponse>
+            {
+                Total = result.Total,
+                Items = result.Items.Select(t => new ToDoResponse
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Description = t.Description,
+                    DueDate = t.DueDate,
+                    Status = t.Status,
+                    Priority = t.Priority
+                })
+            };
         }
     }
 }
