@@ -63,7 +63,14 @@ namespace ToDoList.Infrastructure.Repositories
 
         public async Task UpdateAsync(ToDo toDo)
         {
-            _context.ToDos.Update(toDo);
+            _context.ToDos.Update(toDo); 
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(ToDo toDo)
+        {
+            _context.ToDos.Remove(toDo);
 
             await _context.SaveChangesAsync();
         }

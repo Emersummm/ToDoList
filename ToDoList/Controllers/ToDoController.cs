@@ -16,12 +16,6 @@ namespace ToDoList.Controllers
             _toDoService = toDoService;
         }
 
-        [HttpGet("/hello")]
-        public IActionResult Index()
-        {
-            return Ok("Hello World");
-        }
-
         [HttpPost("")]
         public async Task<IActionResult> CreateToDo(CreateToDoRequest request)
         {
@@ -48,6 +42,14 @@ namespace ToDoList.Controllers
             var todo = await _toDoService.UpdateAsync(id, request);
 
             return Ok(todo);
+        }
+
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await _toDoService.DeleteAsync(id);
+
+            return NoContent();
         }
     }
 }

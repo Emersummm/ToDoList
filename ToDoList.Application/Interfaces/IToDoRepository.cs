@@ -10,5 +10,6 @@ namespace ToDoList.Application.Interfaces
         Task<PagedResult<ToDo>> GetAllAsync(int page, int total, EStatusToDo? status, EPriorityToDo? priority);
         Task<ToDo?> GetByIdAsync(Guid id);
         Task UpdateAsync(ToDo toDo);
+        Task DeleteAsync(ToDo toDo);
     }
 }

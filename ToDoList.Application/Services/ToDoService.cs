@@ -93,5 +93,15 @@ namespace ToDoList.Application.Services
                 CreatedAt= todo.CreatedAt
             };
         }
+
+        public async Task DeleteAsync(Guid id)
+        {
+            var todo = await _repository.GetByIdAsync(id);
+
+            if (todo is null)
+                throw new NotFoundException("Tarefa não encontrada.");
+
+            await _repository.DeleteAsync(todo);
+        }
     }
 }
