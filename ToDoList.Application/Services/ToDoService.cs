@@ -37,19 +37,15 @@ namespace ToDoList.Application.Services
         {
             var result = await _repository.GetAllAsync(request.Page, request.PageSize, request.Status, request.Priority);
 
-            return new PagedResult<ToDoResponse>
+            return result.Map(t => new ToDoResponse
             {
-                Total = result.Total,
-                Items = result.Items.Select(t => new ToDoResponse
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    DueDate = t.DueDate,
-                    Status = t.Status,
-                    Priority = t.Priority
-                })
-            };
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                DueDate = t.DueDate,
+                Status = t.Status,
+                Priority = t.Priority
+            });
         }
 
         public async Task<ToDoDetails> GetOneById(Guid id)

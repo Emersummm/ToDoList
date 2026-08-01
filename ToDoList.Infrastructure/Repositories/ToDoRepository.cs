@@ -45,7 +45,13 @@ namespace ToDoList.Infrastructure.Repositories
                 .ToListAsync();
 
 
-            return new PagedResult<ToDo> { Total = count, Items = items };
+            return new PagedResult<ToDo> 
+            {
+                Total = count,
+                Items = items,
+                PageIndex = page,
+                PageSize = pageSize
+            };
         }
 
         public async Task<ToDo?> GetByIdAsync(Guid id)
