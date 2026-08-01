@@ -47,5 +47,12 @@ namespace ToDoList.Infrastructure.Repositories
 
             return new PagedResult<ToDo> { Total = count, Items = items };
         }
+
+        public async Task<ToDo?> GetByIdAsync(Guid id)
+        {
+            return await _context.ToDos
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>  x.Id == id);
+        }
     }
 }

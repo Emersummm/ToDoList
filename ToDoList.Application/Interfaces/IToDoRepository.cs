@@ -8,5 +8,6 @@ namespace ToDoList.Application.Interfaces
     {
         Task AddAsync(ToDo toDo);
         Task<PagedResult<ToDo>> GetAllAsync(int page, int total, EStatusToDo? status, EPriorityToDo? priority);
+        Task<ToDo?> GetByIdAsync(Guid id);
     }
 }

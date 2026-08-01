@@ -1,6 +1,7 @@
 ﻿using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
 using ToDoList.Domain.Entities;
+using ToDoList.Domain.Exceptions;
 
 namespace ToDoList.Application.Services
 {
@@ -48,6 +49,23 @@ namespace ToDoList.Application.Services
                     Status = t.Status,
                     Priority = t.Priority
                 })
+            };
+        }
+
+        public async Task<ToDoDetails> GetOneById(Guid id)
+        {
+            var result = await _repository.GetByIdAsync(id) ?? throw new NotFoundException("Tarefa não encontrada!");
+
+            return new ToDoDetails
+            {
+                Id = result.Id,
+                Title = result.Title,
+                Description = result.Description,
+                DueDate = result.DueDate,
+                Status = result.Status,
+                Priority = result.Priority,
+                CreatedAt = result.CreatedAt,
+                UpdatedAt = result.UpdatedAt
             };
         }
     }

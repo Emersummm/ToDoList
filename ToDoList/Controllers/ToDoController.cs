@@ -35,5 +35,11 @@ namespace ToDoList.Controllers
         {
             return Ok(await _toDoService.GetAllToDoAsyncy(request));
         }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetOne(Guid id)
+        {
+            return Ok(await _toDoService.GetOneById(id));
+        }
     }
 }
