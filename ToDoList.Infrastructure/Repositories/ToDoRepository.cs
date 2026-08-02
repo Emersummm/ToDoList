@@ -1,4 +1,6 @@
 ﻿using Dapper;
+using Microsoft.Data.SqlClient;
+using System.Data;
 using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
 using ToDoList.Domain.Entities;
@@ -168,8 +170,67 @@ public class ToDoRepository : IToDoRepository
         };
     }
 
-    public Task BulkInsertAsync(IEnumerable<ToDo> todos)
+    public async Task BulkInsertAsync(IEnumerable<ToDo> toDos)
     {
-        throw new NotImplementedException();
+        using var connection = (SqlConnection)_connectionFactory.CreateConnection();
+
+        if (connection.State != ConnectionState.Open)
+            await connection.OpenAsync();
+
+        var table = CreateTable();
+
+        foreach (var todo in toDos)
+        {
+            AddRow(table, todo);
+        }
+
+        using var bulkCopy = new SqlBulkCopy(connection)
+        {
+            DestinationTableName = "ToDo",
+            BatchSize = 1000,
+            BulkCopyTimeout = 60
+        };
+
+        bulkCopy.ColumnMappings.Add("Id", "Id");
+        bulkCopy.ColumnMappings.Add("Title", "Title");
+        bulkCopy.ColumnMappings.Add("Description", "Description");
+        bulkCopy.ColumnMappings.Add("DueDate", "DueDate");
+        bulkCopy.ColumnMappings.Add("Status", "Status");
+        bulkCopy.ColumnMappings.Add("Priority", "Priority");
+        bulkCopy.ColumnMappings.Add("CreatedAt", "CreatedAt");
+        bulkCopy.ColumnMappings.Add("UpdatedAt", "UpdatedAt");
+
+        await bulkCopy.WriteToServerAsync(table);
+    }
+
+    private static DataTable CreateTable()
+    {
+        var table = new DataTable();
+
+        table.Columns.Add("Id", typeof(Guid));
+        table.Columns.Add("Title", typeof(string));
+        table.Columns.Add("Description", typeof(string));
+        table.Columns.Add("DueDate", typeof(DateTime));
+        table.Columns.Add("Status", typeof(string));
+        table.Columns.Add("Priority", typeof(string));
+        table.Columns.Add("CreatedAt", typeof(DateTime));
+        table.Columns.Add("UpdatedAt", typeof(DateTime));
+        return table;
+    }
+
+    private static void AddRow(DataTable table, ToDo toDo)
+    {
+        table.Rows.Add(
+                toDo.Id,
+                toDo.Title,
+                (object?)toDo.Description ?? DBNull.Value,
+                toDo.DueDate,
+                toDo.Status.ToString(),
+                toDo.Priority.ToString(),
+                toDo.CreatedAt,
+                toDo.UpdatedAt.HasValue
+                    ? toDo.UpdatedAt.Value
+                    : DBNull.Value
+            );
     }
 }
