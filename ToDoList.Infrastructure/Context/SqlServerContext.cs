@@ -6,6 +6,7 @@ namespace ToDoList.Infrastructure.Context
     public class SqlServerContext : DbContext
     {
         public DbSet<ToDo> ToDos { get; set; }
+        public DbSet<IntegrationClient> IntegrationClient { get; set; }
 
 
         public SqlServerContext(DbContextOptions<SqlServerContext> options) : base(options)
