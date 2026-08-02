@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Http;
 using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
+using ToDoList.Application.Validators;
 using ToDoList.Domain.Entities;
-using ToDoList.Domain.Enums;
 using ToDoList.Domain.Exceptions;
 
 namespace ToDoList.Application.Services
@@ -11,15 +12,32 @@ namespace ToDoList.Application.Services
     {
         private readonly IToDoRepository _repository;
         private readonly IExcelReader excelReader;
+        private readonly IValidator<FilterToDoRequest> _filterValidator;
+        private readonly IValidator<CreateToDoRequest> _createValidator;
+        private readonly IValidator<UpdateToDoRequest> _updateValidator;
+        private readonly IValidator<ImportToDoRequest> _importValidator;
 
-        public ToDoService(IToDoRepository repository, IExcelReader excelReader)
+
+        public ToDoService(IToDoRepository repository,
+            IExcelReader excelReader,
+            IValidator<FilterToDoRequest> filterValidator,
+            IValidator<CreateToDoRequest> createValidator,
+            IValidator<UpdateToDoRequest> updateValidator,
+            IValidator<ImportToDoRequest> importValidator)
         {
             _repository = repository;
             this.excelReader = excelReader;
+            _filterValidator = filterValidator;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
+            _importValidator = importValidator;
         }
 
         public async Task<ToDoResponse> CreateToDo(CreateToDoRequest request)
         {
+
+            await _createValidator.ValidateAndThrowAsync(request);
+
             if (request.DueDate.Date <= DateTime.Now.Date)
                 throw new ArgumentException("A data de vencimento deve ser pelo menos um dia maior que atual");
 
@@ -39,6 +57,8 @@ namespace ToDoList.Application.Services
 
         public async Task<PagedResult<ToDoResponse>> GetAllToDoAsyncy(FilterToDoRequest request)
         {
+            await _filterValidator.ValidateAndThrowAsync(request);
+
             var result = await _repository.GetAllAsync(request.Page, request.PageSize, request.Status, request.Priority);
 
             return result.Map(t => new ToDoResponse
@@ -71,6 +91,9 @@ namespace ToDoList.Application.Services
 
         public async Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request)
         {
+
+            await _updateValidator.ValidateAndThrowAsync(request);
+
             var todo = await _repository.GetByIdAsync(id) ?? throw new NotFoundException("Tarefa não encontrada.");
 
             if (request.DueDate.Date <= DateTime.Now.Date)
@@ -122,38 +145,30 @@ namespace ToDoList.Application.Services
 
             foreach (var row in rows)
             {
-                if (string.IsNullOrWhiteSpace(row.Title))
+                var validation = await _importValidator.ValidateAsync(row);
+
+                if (!validation.IsValid)
                 {
-                    response.Errors.Add(new ImportError
+                    foreach (var error in validation.Errors)
                     {
-                        Row = row.RowNumber,
-                        Message = "Título obrigatório."
-                    });
+                        response.Errors.Add(new ImportError
+                        {
+                            Row = row.RowNumber,
+                            Message = error.ErrorMessage
+                        });
+                    }
 
                     continue;
                 }
 
-                if (row.DueDate.Date <= DateTime.Today)
-                {
-                    response.Errors.Add(new ImportError
-                    {
-                        Row = row.RowNumber,
-                        Message = "Data deve ser futura."
-                    });
-
-                    continue;
-                }
-
-                validTodos.Add(new ToDo
-                (
+                validTodos.Add(new ToDo(
                     row.Title,
                     row.DueDate,
                     row.Priority,
-                    row.Description
-                ));
+                    row.Description));
             }
 
-            if (validTodos.Any())
+            if (validTodos.Count > 0)
             {
                 await _repository.BulkInsertAsync(validTodos);
             }

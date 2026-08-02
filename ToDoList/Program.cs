@@ -1,8 +1,11 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using ToDoList.Application.Interfaces;
 using ToDoList.Application.Services;
+using ToDoList.Application.Validators;
 using ToDoList.Authentication;
 using ToDoList.Domain.Exceptions;
 using ToDoList.Infrastructure.ConnectionFactory;
@@ -20,6 +23,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddValidatorsFromAssemblyContaining<FilterToDoRequestValidator>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -84,6 +89,10 @@ app.UseExceptionHandler(appError =>
                 break;
 
             case ArgumentException:
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                break;
+
+            case ValidationException:
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
                 break;
 
