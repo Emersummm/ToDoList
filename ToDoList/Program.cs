@@ -4,6 +4,7 @@ using ToDoList.Application.Interfaces;
 using ToDoList.Application.Services;
 using ToDoList.Domain.Exceptions;
 using ToDoList.Infrastructure.Context;
+using ToDoList.Infrastructure.Excel;
 using ToDoList.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +27,7 @@ builder.Services.AddDbContext<SqlServerContext>(options =>
 
 builder.Services.AddScoped<IToDoRepository, ToDoRepository>();
 builder.Services.AddScoped<IToDoService, ToDoService>();
+builder.Services.AddScoped<IExcelReader, ClosedXmlExcelReader>();
 
 var app = builder.Build();
 

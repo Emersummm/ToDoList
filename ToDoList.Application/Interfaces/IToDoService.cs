@@ -1,4 +1,5 @@
-﻿using ToDoList.Application.DTOs;
+﻿using Microsoft.AspNetCore.Http;
+using ToDoList.Application.DTOs;
 
 namespace ToDoList.Application.Interfaces
 {
@@ -9,5 +10,6 @@ namespace ToDoList.Application.Interfaces
         Task<ToDoDetails> GetOneById(Guid id);
         Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request);
         Task DeleteAsync(Guid id);
+        Task<ImportToDoResult> ImportToDoExcel(IFormFile file);
     }
 }

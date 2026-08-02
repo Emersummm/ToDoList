@@ -11,5 +11,6 @@ namespace ToDoList.Application.Interfaces
         Task<ToDo?> GetByIdAsync(Guid id);
         Task UpdateAsync(ToDo toDo);
         Task DeleteAsync(ToDo toDo);
+        Task BulkInsertAsync(IEnumerable<ToDo> toDos);
     }
 }

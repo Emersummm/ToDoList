@@ -6,12 +6,12 @@ namespace ToDoList.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class ToDoController : ControllerBase
+    public class ToDosController : ControllerBase
     {
         private readonly IToDoService _toDoService;
 
 
-        public ToDoController(IToDoService toDoService)
+        public ToDosController(IToDoService toDoService)
         {
             _toDoService = toDoService;
         }
@@ -50,6 +50,21 @@ namespace ToDoList.Controllers
             await _toDoService.DeleteAsync(id);
 
             return NoContent();
+        }
+
+
+        [HttpPost("import")]
+        public async Task<ActionResult<ImportToDoResult>> Import(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("Arquivo inválido.");
+
+            if (!Path.GetExtension(file.FileName).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
+                return BadRequest("Somente arquivos .xlsx.");
+
+            var result = await _toDoService.ImportToDoExcel(file);
+
+            return Ok(result);
         }
     }
 }

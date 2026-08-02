@@ -1,4 +1,5 @@
 ﻿using Azure.Core;
+using EFCore.BulkExtensions;
 using Microsoft.EntityFrameworkCore;
 using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
@@ -73,6 +74,16 @@ namespace ToDoList.Infrastructure.Repositories
             _context.ToDos.Remove(toDo);
 
             await _context.SaveChangesAsync();
+        }
+
+        public async Task BulkInsertAsync(IEnumerable<ToDo> toDos)
+        {
+            await _context.BulkInsertAsync(
+                toDos.ToList(),
+                options =>
+                {
+                    options.BatchSize = 1000;
+                });
         }
     }
 }

@@ -1,6 +1,8 @@
-﻿using ToDoList.Application.DTOs;
+﻿using Microsoft.AspNetCore.Http;
+using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
 using ToDoList.Domain.Entities;
+using ToDoList.Domain.Enums;
 using ToDoList.Domain.Exceptions;
 
 namespace ToDoList.Application.Services
@@ -8,10 +10,12 @@ namespace ToDoList.Application.Services
     public class ToDoService : IToDoService
     {
         private readonly IToDoRepository _repository;
+        private readonly IExcelReader excelReader;
 
-        public ToDoService(IToDoRepository repository)
+        public ToDoService(IToDoRepository repository, IExcelReader excelReader)
         {
             _repository = repository;
+            this.excelReader = excelReader;
         }
 
         public async Task<ToDoResponse> CreateToDo(CreateToDoRequest request)
@@ -103,5 +107,63 @@ namespace ToDoList.Application.Services
 
             await _repository.DeleteAsync(todo);
         }
+
+        public async Task<ImportToDoResult> ImportToDoExcel(IFormFile file)
+        {
+            using var stream = file.OpenReadStream();
+
+            var rows = await excelReader.ReadAsync(stream);
+
+            var response = new ImportToDoResult
+            {
+                TotalRows = rows.Count
+            };
+
+            var validTodos = new List<ToDo>();
+
+            foreach (var row in rows)
+            {
+                if (string.IsNullOrWhiteSpace(row.Title))
+                {
+                    response.Errors.Add(new ImportError
+                    {
+                        Row = row.RowNumber,
+                        Message = "Título obrigatório."
+                    });
+
+                    continue;
+                }
+
+                if (row.DueDate.Date <= DateTime.Today)
+                {
+                    response.Errors.Add(new ImportError
+                    {
+                        Row = row.RowNumber,
+                        Message = "Data deve ser futura."
+                    });
+
+                    continue;
+                }
+
+                validTodos.Add(new ToDo
+                (
+                    row.Title,
+                    row.DueDate,
+                    row.Priority,
+                    row.Description
+                ));
+            }
+
+            if (validTodos.Any())
+            {
+                await _repository.BulkInsertAsync(validTodos);
+            }
+
+            response.Imported = validTodos.Count;
+            response.Failed = response.Errors.Count;
+
+            return response;
+        }
+
     }
 }
