@@ -90,7 +90,7 @@ public class ToDoRepository : IToDoRepository
         await connection.ExecuteAsync(sql, todo);
     }
 
-    public async Task DeleteAsync(ToDo todo)
+    public async Task DeleteAsync(Guid id)
     {
         using var connection = _connectionFactory.CreateConnection();
 
@@ -100,7 +100,7 @@ public class ToDoRepository : IToDoRepository
         WHERE Id = @Id;
         """;
 
-        await connection.ExecuteAsync(sql, new { todo.Id });
+        await connection.ExecuteAsync(sql, new { id });
     }
 
     public async Task<PagedResult<ToDo>> GetAllAsync(

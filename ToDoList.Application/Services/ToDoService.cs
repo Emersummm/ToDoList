@@ -104,7 +104,7 @@ namespace ToDoList.Application.Services
             if (todo is null)
                 throw new NotFoundException("Tarefa não encontrada.");
 
-            await _repository.DeleteAsync(todo);
+            await _repository.DeleteAsync(id);
         }
 
         public async Task<ImportToDoResult> ImportToDoExcel(IFormFile file)
