@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ToDoList.Application.Interfaces;
 using ToDoList.Application.Services;
 using ToDoList.Domain.Exceptions;
+using ToDoList.Infrastructure.ConnectionFactory;
 using ToDoList.Infrastructure.Context;
 using ToDoList.Infrastructure.Excel;
 using ToDoList.Infrastructure.Repositories;
@@ -25,6 +26,7 @@ builder.Services.AddDbContext<SqlServerContext>(options =>
             errorNumbersToAdd: null))
 );
 
+builder.Services.AddScoped<ISqlConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddScoped<IToDoRepository, ToDoRepository>();
 builder.Services.AddScoped<IToDoService, ToDoService>();
 builder.Services.AddScoped<IExcelReader, ClosedXmlExcelReader>();

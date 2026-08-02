@@ -11,7 +11,7 @@ namespace ToDoList.Domain.Entities
         public EStatusToDo Status { get; set; }
         public EPriorityToDo Priority { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
-        public DateTime UpdatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
 
         protected ToDo() { }
         public ToDo(string title, DateTime dueDate, EPriorityToDo priority, string? description)

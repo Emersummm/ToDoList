@@ -1,89 +1,175 @@
-﻿using Azure.Core;
-using EFCore.BulkExtensions;
-using Microsoft.EntityFrameworkCore;
+﻿using Dapper;
 using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
 using ToDoList.Domain.Entities;
 using ToDoList.Domain.Enums;
-using ToDoList.Infrastructure.Context;
 
-namespace ToDoList.Infrastructure.Repositories
+namespace ToDoList.Infrastructure.Repositories;
+
+public class ToDoRepository : IToDoRepository
 {
-    public class ToDoRepository : IToDoRepository
+    private readonly ISqlConnectionFactory _connectionFactory;
+
+    public ToDoRepository(ISqlConnectionFactory connectionFactory)
     {
-        private readonly SqlServerContext _context;
+        _connectionFactory = connectionFactory;
+    }
 
-        public ToDoRepository(SqlServerContext context)
+    public async Task AddAsync(ToDo todo)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        var sql =
+        """
+        INSERT INTO Todo
+        (
+            Id,
+            Title,
+            Description,
+            DueDate,
+            Status,
+            Priority,
+            CreatedAt,
+            UpdatedAt
+        )
+        VALUES
+        (
+            @Id,
+            @Title,
+            @Description,
+            @DueDate,
+            @Status,
+            @Priority,
+            @CreatedAt,
+            NULL
+        );
+        """;
+
+        await connection.ExecuteAsync(sql, todo);
+    }
+
+    public async Task<ToDo?> GetByIdAsync(Guid id)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        var sql =
+        """
+        SELECT
+            Id,
+            Title,
+            Description,
+            DueDate,
+            Status,
+            Priority,
+            CreatedAt,
+            UpdatedAt
+        FROM Todo
+        WHERE Id = @Id;
+        """;
+
+        return await connection.QueryFirstOrDefaultAsync<ToDo>(sql, new { Id = id });
+    }
+
+    public async Task UpdateAsync(ToDo todo)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        var sql =
+        """
+        UPDATE Todo
+        SET
+            Title = @Title,
+            Description = @Description,
+            DueDate = @DueDate,
+            Status = @Status,
+            Priority = @Priority,
+            UpdatedAt = @UpdatedAt
+        WHERE Id = @Id;
+        """;
+
+        await connection.ExecuteAsync(sql, todo);
+    }
+
+    public async Task DeleteAsync(ToDo todo)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        var sql =
+        """
+        DELETE FROM Todo
+        WHERE Id = @Id;
+        """;
+
+        await connection.ExecuteAsync(sql, new { todo.Id });
+    }
+
+    public async Task<PagedResult<ToDo>> GetAllAsync(
+        int page,
+        int pageSize,
+        EStatusToDo? status,
+        EPriorityToDo? priority)
+    {
+        using var connection = _connectionFactory.CreateConnection();
+
+        var where = new List<string>();
+        var parameters = new DynamicParameters();
+
+        if (status.HasValue)
         {
-            _context = context;
+            where.Add("Status = @Status");
+            parameters.Add("Status", status.Value);
         }
 
-        public async Task AddAsync(ToDo toDo)
+        if (priority.HasValue)
         {
-            await _context.ToDos.AddAsync(toDo);
-            await _context.SaveChangesAsync();
+            where.Add("Priority = @Priority");
+            parameters.Add("Priority", priority.Value);
         }
 
-        public async Task<PagedResult<ToDo>> GetAllAsync(int page, int pageSize, EStatusToDo? status, EPriorityToDo? priority)
+        var whereClause = where.Any()
+            ? "WHERE " + string.Join(" AND ", where)
+            : "";
+
+        parameters.Add("Offset", (page - 1) * pageSize);
+        parameters.Add("PageSize", pageSize);
+
+        var sql =
+        $"""
+        SELECT COUNT(*)
+        FROM Todo
+        {whereClause};
+
+        SELECT
+            Id,
+            Title,
+            Description,
+            DueDate,
+            Status,
+            Priority
+        FROM Todo
+        {whereClause}
+        ORDER BY DueDate
+        OFFSET @Offset ROWS
+        FETCH NEXT @PageSize ROWS ONLY;
+        """;
+
+        using var multi = await connection.QueryMultipleAsync(sql, parameters);
+
+        var total = await multi.ReadSingleAsync<int>();
+
+        var items = await multi.ReadAsync<ToDo>();
+
+        return new PagedResult<ToDo>
         {
-            var query = _context.ToDos.AsNoTracking();
+            Total = total,
+            Items = items,
+            PageIndex = page,
+            PageSize = pageSize
+        };
+    }
 
-            if (status.HasValue)
-            {
-                query = query.Where(t => t.Status == status.Value);
-            }
-
-            if (priority.HasValue)
-            {
-                query = query.Where(t => t.Priority == priority.Value);
-            }
-
-            var count = await query.CountAsync();
-
-            var items = await query
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-
-            return new PagedResult<ToDo> 
-            {
-                Total = count,
-                Items = items,
-                PageIndex = page,
-                PageSize = pageSize
-            };
-        }
-
-        public async Task<ToDo?> GetByIdAsync(Guid id)
-        {
-            return await _context.ToDos
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x =>  x.Id == id);
-        }
-
-        public async Task UpdateAsync(ToDo toDo)
-        {
-            _context.ToDos.Update(toDo); 
-
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task DeleteAsync(ToDo toDo)
-        {
-            _context.ToDos.Remove(toDo);
-
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task BulkInsertAsync(IEnumerable<ToDo> toDos)
-        {
-            await _context.BulkInsertAsync(
-                toDos.ToList(),
-                options =>
-                {
-                    options.BatchSize = 1000;
-                });
-        }
+    public Task BulkInsertAsync(IEnumerable<ToDo> todos)
+    {
+        throw new NotImplementedException();
     }
 }

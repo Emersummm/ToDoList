@@ -11,6 +11,6 @@ namespace ToDoList.Application.DTOs
         public EStatusToDo Status { get; set; }
         public EPriorityToDo Priority { get; set; }
         public DateTime CreatedAt { get; set; }
-        public DateTime UpdatedAt { get; set; }
+        public DateTime? UpdatedAt { get; set; }
     }
 }

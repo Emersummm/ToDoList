@@ -89,7 +89,6 @@ namespace ToDoList.Application.Services
             {
                 Id = todo.Id,
                 Title = todo.Title,
-                Description = todo.Description,
                 DueDate = todo.DueDate,
                 Status = todo.Status,
                 Priority = todo.Priority,
