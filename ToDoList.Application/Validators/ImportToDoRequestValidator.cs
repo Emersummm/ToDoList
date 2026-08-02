@@ -19,8 +19,8 @@ namespace ToDoList.Application.Validators
                 .WithMessage("A descrição deve ter no máximo 500 caracteres.");
 
             RuleFor(x => x.DueDate)
-                .Must(date => date.Date >= DateTime.Today)
-                .WithMessage("A data de vencimento deve ser uma data futura.");
+                .Must(date => date.Date > DateTime.Today)
+                .WithMessage("A data de vencimento deve ser pelo menos um dia maior que a data atual");
 
             RuleFor(x => x.Priority)
                 .IsInEnum()

@@ -38,9 +38,6 @@ namespace ToDoList.Application.Services
 
             await _createValidator.ValidateAndThrowAsync(request);
 
-            if (request.DueDate.Date <= DateTime.Now.Date)
-                throw new ArgumentException("A data de vencimento deve ser pelo menos um dia maior que atual");
-
             var todo = new ToDo(request.Title, request.DueDate, request.Priority, request.Description);
 
             await _repository.AddAsync(todo);
@@ -96,8 +93,6 @@ namespace ToDoList.Application.Services
 
             var todo = await _repository.GetByIdAsync(id) ?? throw new NotFoundException("Tarefa não encontrada.");
 
-            if (request.DueDate.Date <= DateTime.Now.Date)
-                throw new ArgumentException("A data de vencimento deve ser pelo menos um dia maior que atual");
 
             todo.Title = request.Title;
             todo.Description = request.Description;
