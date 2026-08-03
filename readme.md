@@ -75,7 +75,6 @@ A chave retornada deverá ser enviada em todas as requisições através do head
 X-API-Key: {sua-api-key}
 ```
 
-O Swagger já está configurado para permitir informar a API Key diretamente pela interface.
 
 ## Importação em Massa
 
