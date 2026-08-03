@@ -88,12 +88,3 @@ Durante a importação:
 - ao final é retornado um relatório contendo as linhas rejeitadas e seus respectivos motivos.
 
 Para otimizar a inserção de grandes volumes de dados foi utilizado **SqlBulkCopy**, reduzindo significativamente o tempo de importação.
-
-## Estrutura do Projeto
-
-```
-ToDoList.API
-ToDoList.Application
-ToDoList.Domain
-ToDoList.Infrastructure
-```
