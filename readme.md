@@ -48,7 +48,7 @@ A API e o SQL Server são executados através do **Docker Compose**.
 
 Embora a persistência da aplicação utilize **Dapper** para todas as consultas e comandos SQL, o **Entity Framework Core** foi utilizado exclusivamente para o gerenciamento das migrations durante o desenvolvimento.
 
-Conforme solicitado no desafio, também foi disponibilizado um **script SQL** para criação da estrutura do banco de dados (`database.sql`), permitindo a criação da base sem depender das migrations.
+Conforme solicitado no desafio, também foi disponibilizado um **script SQL** para criação da estrutura do banco de dados (`create_database.sql`), permitindo a criação da base sem depender das migrations.
 
 ## Autenticação
 
