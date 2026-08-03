@@ -69,7 +69,7 @@ Antes de consumir os endpoints protegidos, gere uma chave através do endpoint:
 POST http://localhost:4652/api/integrations
 ```
 
-A chave retornada deverá ser enviada em todas as requisições através do header:
+A chave retornada deverá ser enviada em todas as requisições através do header (O tempo de expiração é passado no momento da geração):
 
 ```http
 X-API-Key: {sua-api-key}
@@ -87,3 +87,13 @@ Durante a importação:
 - ao final é retornado um relatório contendo as linhas rejeitadas e seus respectivos motivos.
 
 Para otimizar a inserção de grandes volumes de dados foi utilizado **SqlBulkCopy**, reduzindo significativamente o tempo de importação.
+
+
+## Observações
+
+A entidade principal da aplicação foi nomeada como **ToDo** em vez de **Task** por dois motivos:
+
+- O projeto foi desenvolvido utilizando nomenclatura em inglês para manter consistência entre entidades, DTOs, serviços e demais componentes.
+- Em C#, **Task** é um tipo nativo amplamente utilizado para programação assíncrona (`System.Threading.Tasks.Task`). Utilizar esse mesmo nome para a entidade poderia gerar ambiguidades no código, necessidade de aliases e perda de legibilidade.
+
+Por esse motivo, a nomenclatura **ToDo** foi adotada para representar as tarefas da aplicação.
