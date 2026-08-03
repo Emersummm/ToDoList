@@ -170,6 +170,40 @@ public class ToDoRepository : IToDoRepository
         };
     }
 
+    public async Task UpdateStatusAsync(
+    Guid id,
+    EStatusToDo? status,
+    EPriorityToDo? priority)
+    {
+        var updates = new List<string>();
+
+        if (status.HasValue)
+            updates.Add("Status = @Status");
+
+        if (priority.HasValue)
+            updates.Add("Priority = @Priority");
+
+        updates.Add("UpdatedAt = @UpdatedAt");
+
+        var sql =
+            $"""
+        UPDATE Todo
+        SET
+            {string.Join(", ", updates)}
+        WHERE Id = @Id
+        """;
+
+        using var connection = _connectionFactory.CreateConnection();
+
+        await connection.ExecuteAsync(sql, new
+        {
+            Id = id,
+            Status = status,
+            Priority = priority,
+            UpdatedAt = DateTime.UtcNow
+        });
+    }
+
     public async Task BulkInsertAsync(IEnumerable<ToDo> toDos)
     {
         using var connection = (SqlConnection)_connectionFactory.CreateConnection();

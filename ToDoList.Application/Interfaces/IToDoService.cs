@@ -10,6 +10,7 @@ namespace ToDoList.Application.Interfaces
         Task<ToDoDetails> GetOneById(Guid id);
         Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request);
         Task DeleteAsync(Guid id);
+        Task<ToDoDetails> UpdateStatusAsync(Guid id, UpdateToDoStatusRequest request);
         Task<ImportToDoResult> ImportToDoExcel(IFormFile file);
     }
 }

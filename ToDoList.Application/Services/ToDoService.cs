@@ -16,6 +16,7 @@ namespace ToDoList.Application.Services
         private readonly IValidator<CreateToDoRequest> _createValidator;
         private readonly IValidator<UpdateToDoRequest> _updateValidator;
         private readonly IValidator<ImportToDoRequest> _importValidator;
+        private readonly IValidator<UpdateToDoStatusRequest> _updateStatusValidator;
 
 
         public ToDoService(IToDoRepository repository,
@@ -23,7 +24,8 @@ namespace ToDoList.Application.Services
             IValidator<FilterToDoRequest> filterValidator,
             IValidator<CreateToDoRequest> createValidator,
             IValidator<UpdateToDoRequest> updateValidator,
-            IValidator<ImportToDoRequest> importValidator)
+            IValidator<ImportToDoRequest> importValidator,
+            IValidator<UpdateToDoStatusRequest> updateStatusValidator)
         {
             _repository = repository;
             this.excelReader = excelReader;
@@ -31,6 +33,7 @@ namespace ToDoList.Application.Services
             _createValidator = createValidator;
             _updateValidator = updateValidator;
             _importValidator = importValidator;
+            _updateStatusValidator = updateStatusValidator;
         }
 
         public async Task<ToDoResponse> CreateToDo(CreateToDoRequest request)
@@ -123,6 +126,39 @@ namespace ToDoList.Application.Services
                 throw new NotFoundException("Tarefa não encontrada.");
 
             await _repository.DeleteAsync(id);
+        }
+
+        public async Task<ToDoDetails> UpdateStatusAsync(Guid id, UpdateToDoStatusRequest request)
+        {
+            await _updateStatusValidator.ValidateAndThrowAsync(request);
+
+            var todo = await _repository.GetByIdAsync(id);
+
+            if (todo is null)
+                throw new NotFoundException("Tarefa não encontrada.");
+
+            await _repository.UpdateStatusAsync(
+                id,
+                request.Status,
+                request.Priority);
+
+            if (request.Status.HasValue)
+                todo.Status = request.Status.Value;
+
+            if (request.Priority.HasValue)
+                todo.Priority = request.Priority.Value;
+
+
+            return new ToDoDetails
+            {
+                Id = todo.Id,
+                Title = todo.Title,
+                DueDate = todo.DueDate,
+                Status = todo.Status,
+                Priority = todo.Priority,
+                UpdatedAt = todo.UpdatedAt,
+                CreatedAt = todo.CreatedAt
+            };
         }
 
         public async Task<ImportToDoResult> ImportToDoExcel(IFormFile file)

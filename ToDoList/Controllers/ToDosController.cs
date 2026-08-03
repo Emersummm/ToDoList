@@ -54,6 +54,13 @@ namespace ToDoList.Controllers
             return NoContent();
         }
 
+        [HttpPatch("{id:guid}/status")]
+        public async Task<ActionResult<ToDoDetails>> PatchStatus(Guid id, [FromBody] UpdateToDoStatusRequest request)
+        {
+            var toDo = await _toDoService.UpdateStatusAsync(id, request);
+
+            return Ok(toDo);
+        }
 
         [HttpPost("import")]
         public async Task<ActionResult<ImportToDoResult>> Import(IFormFile file)
