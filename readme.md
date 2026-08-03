@@ -97,3 +97,5 @@ A entidade principal da aplicação foi nomeada como **ToDo** em vez de **Task**
 - Em C#, **Task** é um tipo nativo amplamente utilizado para programação assíncrona (`System.Threading.Tasks.Task`). Utilizar esse mesmo nome para a entidade poderia gerar ambiguidades no código, necessidade de aliases e perda de legibilidade.
 
 Por esse motivo, a nomenclatura **ToDo** foi adotada para representar as tarefas da aplicação.
+
+No projeto existe mais duas branchs além da main. Uma com com repositorio implementado com ef core, que depois foi descartado para usar dapper, e uma chamada tests, onde foi implementado alguns testes, mas possui erros no xUnit.
