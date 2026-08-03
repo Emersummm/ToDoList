@@ -2,14 +2,15 @@
 using Microsoft.AspNetCore.Http;
 using ToDoList.Application.DTOs;
 using ToDoList.Application.Interfaces;
-using ToDoList.Application.Validators;
 using ToDoList.Domain.Entities;
 using ToDoList.Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace ToDoList.Application.Services
 {
     public class ToDoService : IToDoService
     {
+        private readonly ILogger<ToDoService> _logger;
         private readonly IToDoRepository _repository;
         private readonly IExcelReader excelReader;
         private readonly IValidator<FilterToDoRequest> _filterValidator;
@@ -25,7 +26,8 @@ namespace ToDoList.Application.Services
             IValidator<CreateToDoRequest> createValidator,
             IValidator<UpdateToDoRequest> updateValidator,
             IValidator<ImportToDoRequest> importValidator,
-            IValidator<UpdateToDoStatusRequest> updateStatusValidator)
+            IValidator<UpdateToDoStatusRequest> updateStatusValidator,
+            ILogger<ToDoService> logger)
         {
             _repository = repository;
             this.excelReader = excelReader;
@@ -34,16 +36,20 @@ namespace ToDoList.Application.Services
             _updateValidator = updateValidator;
             _importValidator = importValidator;
             _updateStatusValidator = updateStatusValidator;
+            _logger = logger;
         }
 
         public async Task<ToDoResponse> CreateToDo(CreateToDoRequest request)
         {
+            _logger.LogInformation("Iniciando criação de tarefa. Título: {Title}", request.Title);
 
             await _createValidator.ValidateAndThrowAsync(request);
 
             var todo = new ToDo(request.Title, request.DueDate, request.Priority, request.Description);
 
             await _repository.AddAsync(todo);
+
+            _logger.LogInformation("Tarefa criada com sucesso. Id: {Id}", todo.Id);
 
             return new ToDoResponse {
                 Id = todo.Id,
@@ -91,7 +97,7 @@ namespace ToDoList.Application.Services
 
         public async Task<ToDoDetails> UpdateAsync(Guid id, UpdateToDoRequest request)
         {
-
+            _logger.LogInformation("Atualizando tarefa {Id}",id);
             await _updateValidator.ValidateAndThrowAsync(request);
 
             var todo = await _repository.GetByIdAsync(id) ?? throw new NotFoundException("Tarefa não encontrada.");
@@ -105,6 +111,8 @@ namespace ToDoList.Application.Services
             todo.UpdatedAt = DateTime.Now;
 
             await _repository.UpdateAsync(todo);
+
+            _logger.LogInformation("Tarefa {Id} atualizada com sucesso.", id);
 
             return new ToDoDetails
             {
@@ -120,22 +128,34 @@ namespace ToDoList.Application.Services
 
         public async Task DeleteAsync(Guid id)
         {
+
+            _logger.LogInformation("Removendo tarefa {Id}", id);
             var todo = await _repository.GetByIdAsync(id);
 
             if (todo is null)
                 throw new NotFoundException("Tarefa não encontrada.");
 
             await _repository.DeleteAsync(id);
+            _logger.LogInformation("Tarefa {Id} removida com sucesso.", id);
         }
 
         public async Task<ToDoDetails> UpdateStatusAsync(Guid id, UpdateToDoStatusRequest request)
         {
+
+            _logger.LogInformation(
+                "Atualizando parcialmente tarefa {Id}. Status: {Status}, Prioridade: {Priority}",
+                id,
+                request.Status,
+                request.Priority);
             await _updateStatusValidator.ValidateAndThrowAsync(request);
 
             var todo = await _repository.GetByIdAsync(id);
 
             if (todo is null)
+            {
+                _logger.LogWarning("Tentativa de atualizar parcialmente tarefa inexistente. Id: {Id}",id);
                 throw new NotFoundException("Tarefa não encontrada.");
+            }
 
             await _repository.UpdateStatusAsync(
                 id,
@@ -148,7 +168,9 @@ namespace ToDoList.Application.Services
             if (request.Priority.HasValue)
                 todo.Priority = request.Priority.Value;
 
-
+            _logger.LogInformation(
+                "Status/Prioridade da tarefa {Id} atualizado com sucesso.",
+                id);
             return new ToDoDetails
             {
                 Id = todo.Id,
@@ -163,6 +185,7 @@ namespace ToDoList.Application.Services
 
         public async Task<ImportToDoResult> ImportToDoExcel(IFormFile file)
         {
+            _logger.LogInformation("Iniciando importação do arquivo {FileName}.", file.FileName);
             using var stream = file.OpenReadStream();
 
             var rows = await excelReader.ReadAsync(stream);
@@ -202,10 +225,17 @@ namespace ToDoList.Application.Services
             if (validTodos.Count > 0)
             {
                 await _repository.BulkInsertAsync(validTodos);
+                _logger.LogInformation("BulkInsert realizado com sucesso.");
             }
 
             response.Imported = validTodos.Count;
             response.Failed = response.Errors.Count;
+
+            _logger.LogInformation(
+                "Importação finalizada. Total: {Total}, Importadas: {Imported}, Falhas: {Failed}",
+                response.TotalRows,
+                response.Imported,
+                response.Failed);
 
             return response;
         }
